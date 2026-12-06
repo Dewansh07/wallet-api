@@ -30,6 +30,21 @@ DEPOSIT_ERRORS = {
     "balance_too_large": "account balance would be too large",
 }
 
+# shown at GET / so the live link isn't just a 404
+INDEX = {
+    "service": "wallet api",
+    "endpoints": {
+        "POST /accounts": "create an account",
+        "POST /accounts/{id}/deposits": {"amount_paise": 1000},
+        "GET /accounts/{id}/balance": "read a balance",
+        "POST /transfers": {
+            "source_account_id": "1",
+            "destination_account_id": "2",
+            "amount_paise": 250,
+        },
+    },
+}
+
 
 class ThreadingWSGIServer(ThreadingMixIn, WSGIServer):
     daemon_threads = True
@@ -162,15 +177,19 @@ def dispatch(wallet, environ):
         action = "create"
     elif path == "/transfers":
         action = "transfer"
+    elif path == "/":
+        action = "index"
     else:
         raise HttpError(HTTPStatus.NOT_FOUND, "route not found")
 
-    allowed = "GET" if action == "balance" else "POST"
+    allowed = "GET" if action in ("index", "balance") else "POST"
     if method != allowed:
         raise HttpError(HTTPStatus.METHOD_NOT_ALLOWED, "method not allowed", [("Allow", allowed)])
 
     length = get_content_length(environ)
 
+    if action == "index":
+        return HTTPStatus.OK, INDEX
     if action == "create":
         return handle_create_account(wallet)
     if action == "balance":

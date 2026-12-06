@@ -2,6 +2,8 @@
 
 A small wallet service. Accounts hold a balance in paise, and you can deposit money and move it between accounts. It only uses the Python standard library plus SQLite, so there's nothing to install.
 
+Live demo: https://dewansh07.pythonanywhere.com (open it to see the list of endpoints)
+
 ## Running it
 
 ```sh
@@ -21,16 +23,20 @@ Data is stored in `wallet.sqlite3` in the project folder, so balances are still 
 | GET | `/accounts/{id}/balance` | |
 | POST | `/transfers` | body: `{"source_account_id": "1", "destination_account_id": "2", "amount_paise": 250}` |
 
-Trying it with curl:
+Trying it with curl (swap `BASE` for `http://127.0.0.1:8000` to hit a local server):
 
 ```sh
-curl -X POST http://127.0.0.1:8000/accounts    # note the account_id it returns, e.g. 1
-curl -X POST http://127.0.0.1:8000/accounts    # e.g. 2
-curl -X POST http://127.0.0.1:8000/accounts/1/deposits -d '{"amount_paise":1000}'
-curl -X POST http://127.0.0.1:8000/transfers \
+BASE=https://dewansh07.pythonanywhere.com
+
+curl -X POST $BASE/accounts    # note the account_id it returns, e.g. 1
+curl -X POST $BASE/accounts    # e.g. 2
+curl -X POST $BASE/accounts/1/deposits -d '{"amount_paise":1000}'
+curl -X POST $BASE/transfers \
   -d '{"source_account_id":"1","destination_account_id":"2","amount_paise":250}'
-curl http://127.0.0.1:8000/accounts/2/balance
+curl $BASE/accounts/2/balance
 ```
+
+The live demo is shared, so the ids you get back might not be 1 and 2. Use whatever ids `/accounts` returns.
 
 ## Errors
 
